@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>마음챙김 품질검사 행동실험</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Malgun Gothic", sans-serif; background: #f4f6f8; color: #1a202c; min-height: 100vh; overflow-x: hidden; }
+  .container { max-width: 480px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .card { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 14px; }
+  h1 { font-size: 22px; margin-bottom: 8px; color: #1a365d; }
+  h2 { font-size: 18px; margin-bottom: 10px; color: #2c5282; }
+  h3 { font-size: 15px; margin-bottom: 8px; color: #2d3748; }
+  p { font-size: 14px; line-height: 1.6; margin-bottom: 10px; color: #4a5568; }
+  .group-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+  .group-mindfulness { background: #c6f6d5; color: #22543d; }
+  .group-control { background: #bee3f8; color: #2a4365; }
+  .group-preview { background: #fed7d7; color: #742a2a; }
+  .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.15s; margin-top: 10px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: #3182ce; color: #fff; }
+  .btn-primary:active { background: #2c5282; transform: scale(0.98); }
+  .btn-success { background: #38a169; color: #fff; }
+  .btn-danger { background: #e53e3e; color: #fff; }
+  .btn-secondary { background: #e2e8f0; color: #2d3748; }
+  input[type="text"], select { width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 16px; margin-bottom: 10px; background: #fff; }
+  .progress-bar { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: #3182ce; transition: width 0.3s; }
+  .doc-box { background: #fbfcfe; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; max-height: 46vh; overflow-y: auto; font-size: 13px; line-height: 1.7; color: #2d3748; margin-bottom: 12px; }
+  .doc-box h3 { color: #2c5282; margin-top: 14px; }
+  .doc-box h3:first-child { margin-top: 0; }
+  .doc-box ul { margin: 6px 0 10px 18px; }
+  .doc-box li { margin-bottom: 5px; }
+  .doc-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12.5px; }
+  .doc-table th, .doc-table td { border: 1px solid #cbd5e0; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .doc-table th { background: #ebf2fa; color: #2c5282; width: 34%; }
+  .scroll-hint { font-size: 12px; color: #a0aec0; text-align: center; margin: 6px 0 10px; }
+  .consent-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+  .consent-item.checked { background: #ebf8ff; border-color: #90cdf4; }
+  .consent-item input { width: 20px; height: 20px; margin-top: 1px; flex-shrink: 0; }
+  .consent-item label { font-size: 13px; line-height: 1.5; color: #2d3748; cursor: pointer; }
+  .dob-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
+  .dob-row select { font-size: 17px; padding: 12px 8px; text-align: center; }
+  .age-display { text-align: center; font-size: 14px; color: #2c5282; font-weight: 600; margin: 6px 0 4px; min-height: 20px; }
+  .scale-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .scale-item.answered { border-color: #9ae6b4; background: #f0fff4; }
+  .scale-q { font-size: 14px; line-height: 1.55; color: #2d3748; margin-bottom: 12px; font-weight: 500; }
+  .scale-q .qnum { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; text-align: center; background: #3182ce; color: #fff; border-radius: 50%; font-size: 12px; font-weight: 700; margin-right: 6px; }
+  .scale-opts { display: grid; gap: 6px; }
+  .scale-opts.cols5 { grid-template-columns: repeat(5, 1fr); }
+  .scale-opts.cols6 { grid-template-columns: repeat(3, 1fr); }
+  .scale-opt { padding: 8px 4px; border: 1px solid #cbd5e0; border-radius: 8px; background: #fff; font-size: 11px; line-height: 1.25; text-align: center; cursor: pointer; color: #4a5568; transition: all 0.12s; user-select: none; }
+  .scale-opt .optnum { display: block; font-size: 14px; font-weight: 700; color: #2d3748; margin-bottom: 2px; }
+  .scale-opt:active { transform: scale(0.96); }
+  .scale-opt.selected { background: #3182ce; border-color: #2c5282; color: #fff; }
+  .scale-opt.selected .optnum { color: #fff; }
+  .scale-counter { position: sticky; top: 0; z-index: 5; background: #fff; padding: 10px 12px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 12px; font-size: 13px; color: #2c5282; font-weight: 600; text-align: center; }
+  .timer { font-size: 13px; color: #718096; text-align: right; margin-bottom: 8px; }
+  .mindfulness-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 28px 20px; border-radius: 14px; text-align: center; min-height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .breath-circle { width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.25); margin: 16px 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; transition: transform 4s ease-in-out; transform: scale(0.85); }
+  .breath-circle.inhale { transform: scale(1.35); }
+  .breath-circle.exhale { transform: scale(0.85); }
+  .control-box { background: #f7fafc; padding: 24px 20px; border-radius: 14px; min-height: 300px; font-size: 14px; line-height: 1.8; color: #2d3748; overflow-y: auto; max-height: 60vh; }
+  .task1-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; background: #fff; padding: 10px; border-radius: 10px; margin-bottom: 14px; }
+  .task1-item { aspect-ratio: 1; background: #e2e8f0; border-radius: 4px; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; }
+  .task1-item:active { transform: scale(0.92); }
+  .task1-item.selected { background: #fc8181; box-shadow: 0 0 0 2px #c53030; }
+  .circle-svg { width: 85%; height: 85%; }
+  .decision-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .spc-chart-container { background: #fff; padding: 14px; border-radius: 10px; margin-bottom: 14px; }
+  .spc-display { font-family: "SF Mono", "Consolas", monospace; font-size: 28px; font-weight: 700; text-align: center; padding: 18px; background: #1a202c; color: #fff; border-radius: 8px; margin-bottom: 10px; letter-spacing: 1px; }
+  .spc-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11px; text-align: center; }
+  .spc-info-item { padding: 6px; background: #f7fafc; border-radius: 6px; }
+  .spc-info-label { color: #718096; display: block; }
+  .spc-info-value { font-weight: 700; color: #2d3748; }
+  .sart-stimulus { background: #fff; border-radius: 10px; min-height: 280px; display: flex; align-items: center; justify-content: center; font-size: 120px; font-weight: 700; color: #1a202c; margin-bottom: 14px; user-select: none; }
+  .sart-fixation { font-size: 40px; color: #cbd5e0; }
+  .sart-button-large { padding: 22px; font-size: 20px; }
+  .results-card { background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: #fff; }
+  .results-stat { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.2); font-size: 14px; }
+  .results-stat:last-child { border-bottom: none; }
+  .type-card { border-radius: 14px; padding: 20px; margin-bottom: 14px; color: #fff; }
+  .type-A { background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%); }
+  .type-B { background: linear-gradient(135deg, #dd6b20 0%, #b7791f 100%); }
+  .type-C { background: linear-gradient(135deg, #d69e2e 0%, #b7791f 100%); }
+  .type-D { background: linear-gradient(135deg, #38a169 0%, #2f855a 100%); }
+  .matrix2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+  .matrix-cell { padding: 10px; border-radius: 8px; font-size: 11px; text-align: center; background: #edf2f7; color: #718096; border: 2px solid transparent; }
+  .matrix-cell.active { background: #fff; color: #1a365d; border-color: #3182ce; font-weight: 700; box-shadow: 0 2px 8px rgba(49,130,206,0.25); }
+  .score-pill { display: inline-block; padding: 4px 12px; border-radius: 14px; background: rgba(255,255,255,0.25); font-weight: 700; }
+  .instruction-highlight { background: #fffaf0; border-left: 4px solid #ed8936; padding: 10px 12px; border-radius: 6px; margin: 10px 0; font-size: 13px; }
+  .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .researcher-notice { background: #fff5f5; border: 2px dashed #fc8181; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 12px; color: #742a2a; }
+  .footer-info { text-align: center; font-size: 11px; color: #a0aec0; margin-top: 20px; padding: 10px; }
+  @media (max-width: 360px) { h1 { font-size: 20px; } .sart-stimulus { font-size: 90px; min-height: 220px; } .task1-grid { gap: 4px; } .scale-opt { font-size: 10px; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- SCREEN: 연구자 미리보기 알림 -->
+  <div id="screen-preview-notice" class="screen">
+    <div class="researcher-notice">
+      <strong>⚠ 연구자 미리보기 모드 (Researcher Preview)</strong><br>
+      실제 절차를 점검하기 위한 화면입니다. <b>데이터가 저장되지 않으며</b>, 개입 시간이 단축되고 자가평가는 자동 채우기 버튼을 사용할 수 있습니다.
+    </div>
+    <div class="card">
+      <h2>실험 전체 흐름</h2>
+      <p>① 모집공고문 → ② 설명문·동의서(서명) → ③ 생년월일·성별 → ④ 지각된 스트레스 척도(PSS-10) → ⑤ 마음챙김 척도(MAAS) → ⑥ 개입(명상/통제) → ⑦ 3가지 검사 과제 → ⑧ 결과·해석</p>
+      <button class="btn btn-primary" onclick="showScreen('screen-recruit')">미리보기 시작</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: 모집공고문 -->
+  <div id="screen-recruit" class="screen active">
+    <div class="card">
+      <div id="group-badge-display" class="group-badge"></div>
+      <h1>마음챙김 품질검사 행동실험 안내</h1>
+      <p>약 10분 소요되는 학술 실험입니다. 아래 소개를 읽고 다음 단계로 진행해 주세요.</p>
+      <div class="doc-box">
+        <h3>연구 소개</h3>
+        <p>본 연구는 단기간(약 3분)의 호흡 명상이 사람의 시각·수치·주의력 수행에 어떤 영향을 미치는지를 알아보는 학술 연구입니다. 산업현장의 품질검사 작업자가 보다 정확하게 일할 수 있도록 돕는 행동기반 접근을 모색합니다.</p>
+        <table class="doc-table">
+          <tr><th>연구과제명</th><td>마음챙김 기반 행동개입이 품질검사 인지수행에 미치는 효과</td></tr>
+          <tr><th>참여 대상</th><td>만 18세 이상 성인 남녀</td></tr>
+          <tr><th>소요 시간</th><td>약 10분 (1회 참여)</td></tr>
+        </table>
+        <h3>참여 절차</h3>
+        <ul>
+          <li>1단계 · 본 소개 확인 (현재 화면)</li>
+          <li>2단계 · 설명문을 읽고 동의서에 서명</li>
+          <li>3단계 · 생년월일·성별 입력 (개인 식별정보 미수집)</li>
+          <li>4단계 · 두 가지 자가평가(스트레스·마음챙김) 응답</li>
+          <li>5단계 · 약 3분 호흡 명상 또는 품질경영 지문 읽기</li>
+          <li>6단계 · 세 가지 검사 과제 수행 (시각·수치·주의력)</li>
+          <li>7단계 · 본인의 심리·수행 결과 확인 후 종료</li>
+        </ul>
+        <h3>제외 대상</h3>
+        <ul>
+          <li>최근 1개월 내 주 1회 이상 명상 수련 경험자</li>
+          <li>교정되지 않은 시각 손상으로 시각 과제 수행이 어려운 분</li>
+          <li>중추신경계 작용 약물 복용 중인 분</li>
+        </ul>
+        <h3>안심하고 참여하셔도 됩니다</h3>
+        <ul>
+          <li>동국대학교 IRB의 "최소 위험" 분류 연구입니다 (혈액채취·약물투여 일체 없음).</li>
+          <li>성명·연락처 등 개인식별정보를 수집하지 않습니다.</li>
+          <li>참여 거절 또는 중단은 어느 시점에서든 가능하며 어떠한 불이익도 없습니다.</li>
+          <li>수집된 데이터는 연구 종료 후 3년간 보관 후 영구 폐기됩니다.</li>
+        </ul>
+        <p style="font-size:12px;color:#718096;">본 연구는 동국대학교 생명윤리심의위원회(IRB)의 승인을 받아 진행됩니다. IRB 승인번호: __________ (승인 후 기재) · 문의: ukjung@dongguk.edu</p>
+      </div>
+      <p class="scroll-hint">↑ 위 내용을 끝까지 읽어주세요</p>
+    </div>
+    <button class="btn btn-primary" onclick="showScreen('screen-consent')">다음 — 설명문 및 동의서</button>
+  </div>
+
+  <!-- SCREEN 2: 설명문 및 동의서 -->
+  <div id="screen-consent" class="screen">
+    <div class="card">
+      <h2>연구대상자 설명문 및 동의서</h2>
+      <p style="font-size:12px;color:#718096;">Informed Consent Form for Research Participants</p>
+      <div class="doc-box">
+        <h3>1. 연구의 목적</h3>
+        <p>본 연구는 "단기간(약 3분)의 호흡 명상이 사람의 시각·수치·주의력 검사 수행에 어떤 영향을 미치는가?"를 알아보는 학술 연구입니다. 산업현장에서 인간 검사관의 주의력은 품질에 큰 영향을 미칩니다. 본 연구는 마음챙김(mindfulness) 기반의 짧은 개입이 검사 정확도를 향상시킬 수 있는지를 과학적으로 검증하고자 합니다.</p>
+        <h3>2. 연구 절차</h3>
+        <p>전체 소요 시간은 약 10분입니다. 설명문을 읽고 동의 → 생년월일·성별 입력 → 두 가지 자가평가(스트레스·마음챙김) → 약 3분 개입(명상 또는 읽기) → 세 가지 검사 과제(시각 결함 15회, 수치 이상치 20회, 주의력 SART 60회) → 결과 확인 순으로 진행됩니다.</p>
+        <h3>3. 예상되는 위험과 불편</h3>
+        <p>IRB 분류상 "최소 위험(minimal risk)" 연구입니다. 짧은 화면 응시로 인한 일시적 시각 피로, 반응시간 측정에 따른 약간의 긴장감이 있을 수 있으나, 자기 페이스로 시작할 수 있도록 설계되어 있습니다. 신체 침습·약물·민감 주제 질문은 일체 포함하지 않습니다.</p>
+        <h3>4. 예상되는 이익</h3>
+        <p>직접적 의학적 이익은 없으나, 호흡 명상 또는 품질경영 지식의 교육적 경험, 본인의 심리·인지수행에 대한 즉각적 피드백, 학술 연구 참여 경험, 작업자 안녕 향상이라는 사회적 기여가 있을 수 있습니다.</p>
+        <h3>5. 자발적 참여와 철회</h3>
+        <p>참여는 100% 자발적입니다. 참여 결정·거절은 학업 평가·학점·졸업·교수와의 관계에 어떤 영향도 미치지 않습니다. 본 연구는 별도의 보상이 없으며, 어느 시점에서든 이유 없이 참여를 중단하실 수 있고 중단 시에도 어떠한 불이익이 없습니다.</p>
+        <h3>6. 개인정보 보호</h3>
+        <p>본 연구는 생년월일(나이 산출용), 성별, 자가평가 응답, 과제 수행 데이터만 수집합니다. 학번·연락처·주민등록번호 등 직접 식별정보 및 민감정보는 수집하지 않습니다. 데이터는 연구책임자의 비공개 Google Drive에 암호화 통신으로 저장되며, 연구 종료 후 3년간 보관 후 영구 폐기됩니다. 결과는 집단 수준 통계로만 보고됩니다.</p>
+        <h3>7. 문의 및 권리 침해 신고</h3>
+        <p>연구책임자: 정 욱 교수 (ukjung@dongguk.edu) · 권리 침해/윤리 신고: 동국대학교 IRB 02-2260-4920 / irb@dongguk.edu</p>
+      </div>
+      <p class="scroll-hint">↑ 설명문을 끝까지 읽으신 후 아래 항목에 동의해 주세요</p>
+      <h3 style="margin-top:8px;">동의 항목</h3>
+      <p style="font-size:12px;color:#718096;margin-bottom:8px;">아래 모든 항목에 체크하시면 본 연구 참여에 동의하시는 것으로 간주합니다.</p>
+      <div id="consent-items"></div>
+    </div>
+    <button class="btn btn-primary" onclick="submitConsent()">동의하고 시작하기</button>
+    <p style="font-size:11px;color:#a0aec0;text-align:center;margin-top:8px;">동의하지 않으시면 창을 닫아 주세요. 참여하지 않으셔도 어떠한 불이익이 없습니다.</p>
+  </div>
+
+  <!-- SCREEN 3: 개인정보(생년월일/성별) -->
+  <div id="screen-info" class="screen">
+    <div class="card">
+      <h2>기본 정보 입력</h2>
+      <p>나이 산출을 위해 생년월일을 선택하고, 성별을 골라 주세요. (성명·학번 등은 수집하지 않습니다.)</p>
+      <h3 style="margin-top:12px;">생년월일</h3>
+      <div class="dob-row">
+        <select id="dob-year"></select>
+        <select id="dob-month"></select>
+        <select id="dob-day"></select>
+      </div>
+      <div class="age-display" id="age-display"></div>
+      <h3 style="margin-top:12px;">성별</h3>
+      <select id="participant-gender">
+        <option value="">성별 선택</option>
+        <option value="M">남성</option>
+        <option value="F">여성</option>
+        <option value="O">기타/응답안함</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="submitInfo()">다음 — 자가평가</button>
+  </div>
+
+  <!-- SCREEN 4: PSS-10 -->
+  <div id="screen-pss" class="screen">
+    <div class="card">
+      <h2>자가평가 ① 지각된 스트레스 척도 (PSS-10)</h2>
+      <p style="font-size:13px;"><strong>지난 한 달 동안</strong> 다음과 같이 느끼거나 생각한 적이 <strong>얼마나 자주</strong> 있었는지, 가장 가까운 응답을 눌러 주세요. 정답은 없습니다.</p>
+      <p style="font-size:11px;color:#a0aec0;">Cohen, Kamarck, &amp; Mermelstein (1983); 10문항 단축형</p>
+      <div class="instruction-highlight" style="margin-top:10px;">실험을 모두 마치고 마지막 화면에서 <strong>[데이터 제출]</strong> 버튼을 누르시면, 두 가지 자가평가(스트레스·마음챙김) 결과에 대한 <strong>개인 맞춤 해설</strong>이 제공됩니다.</div>
+    </div>
+    <div class="scale-counter" id="pss-counter">0 / 10 응답</div>
+    <div id="pss-items"></div>
+    <button class="btn btn-secondary" id="pss-autofill" style="display:none;" onclick="autofillScale('pss')">[미리보기] 자동 채우기</button>
+    <button class="btn btn-primary" id="pss-next" onclick="submitPSS()">다음 — 마음챙김 척도</button>
+  </div>
+
+  <!-- SCREEN 5: MAAS -->
+  <div id="screen-maas" class="screen">
+    <div class="card">
+      <h2>자가평가 ② 마음챙김 주의 알아차림 척도 (MAAS)</h2>
+      <p style="font-size:13px;">아래는 <strong>일상 경험</strong>에 관한 문항입니다. 각 경험을 <strong>요즈음 얼마나 자주 하는지</strong> 가장 가까운 응답을 눌러 주세요. 옳고 그른 답은 없으니 솔직하게 응답해 주세요.</p>
+      <p style="font-size:11px;color:#a0aec0;">Brown &amp; Ryan (2003); 15문항 · 1(거의 항상) ~ 6(거의 전혀)</p>
+      <div class="instruction-highlight" style="margin-top:10px;">실험을 모두 마치고 마지막 화면에서 <strong>[데이터 제출]</strong> 버튼을 누르시면, 두 가지 자가평가 결과에 대한 <strong>개인 맞춤 해설</strong>이 제공됩니다.</div>
+    </div>
+    <div class="scale-counter" id="maas-counter">0 / 15 응답</div>
+    <div id="maas-items"></div>
+    <button class="btn btn-secondary" id="maas-autofill" style="display:none;" onclick="autofillScale('maas')">[미리보기] 자동 채우기</button>
+    <button class="btn btn-primary" id="maas-next" onclick="submitMAAS()">다음 — 본 실험</button>
+  </div>
+
+  <!-- SCREEN 6A: 명상 개입 -->
+  <div id="screen-mindfulness" class="screen">
+    <div class="timer" id="mindfulness-timer">남은 시간: 3:00</div>
+    <div class="progress-bar"><div class="progress-fill" id="mindfulness-progress" style="width:0%"></div></div>
+    <div class="mindfulness-box">
+      <h2 style="color:#fff;">마음챙김 호흡 명상</h2>
+      <p style="color:rgba(255,255,255,0.9);font-size:13px;">편안한 자세로 앉아 호흡에 주의를 기울여 주십시오.<br>원의 크기에 맞춰 천천히 숨을 쉬세요.</p>
+      <div class="breath-circle" id="breath-circle">들숨</div>
+      <p id="mindfulness-cue" style="font-size:18px;font-weight:700;color:#fff;line-height:1.5;">주의가 다른 곳으로 흩어지면, 판단하지 말고 부드럽게 호흡으로 돌아오십시오.</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.9);margin-top:12px;">들숨과 날숨을 한 번 마칠 때마다 마음속으로 그 횟수를 <strong>&#39;하나… 둘… 셋…&#39;</strong> 하고 세어 보세요. 호흡에 주의를 모으는 좋은 방법입니다.</p>
+    </div>
+    <div class="card" style="margin-top:14px;"><p style="font-size:12px;color:#718096;margin:0;"><em>본 명상 프로토콜은 Mrazek, Smallwood, &amp; Schooler (2012)의 호흡 집중 명상 절차를 축약 변형한 것입니다.</em></p></div>
+  </div>
+
+  <!-- SCREEN 6B: 통제 개입 -->
+  <div id="screen-control" class="screen">
+    <div class="timer"><span id="control-phase-label" style="color:#2c5282;font-weight:600;">읽기 단계</span> · <span id="control-timer">남은 시간: 3:00</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="control-progress" style="width:0%"></div></div>
+    <div class="control-box" id="control-reading-box">
+      <h3>품질경영의 역사와 발전 (읽기 자료)</h3>
+      <div class="instruction-highlight" style="margin-bottom:12px;">아래 글을 끝까지 꼼꼼히 읽어 주십시오. 읽기 시간이 종료되면 내용을 확인하는 <strong>5개의 객관식 문제</strong>에 답하게 됩니다. 정확히 답하려면 지금 집중해서 읽는 것이 중요합니다.</div>
+      <p style="font-size:13px;">품질경영(Quality Management)은 제품 및 서비스의 품질을 체계적으로 계획·관리·개선하기 위한 경영 활동이다. 20세기 초 Frederick Taylor의 과학적 관리법과 통계학자 Walter Shewhart의 관리도(Control Chart) 개발을 기점으로 현대적 품질관리의 기틀이 마련되었다. Shewhart는 1924년 벨 연구소에서 세계 최초로 통계적 관리도를 고안하였으며, 이는 공정 변동을 우연 원인(common cause)과 이상 원인(special cause)으로 구분하는 혁신적 사고의 출발점이 되었다.</p>
+      <p style="font-size:13px;">제2차 세계대전 이후 W. Edwards Deming과 Joseph M. Juran은 일본 산업계에 통계적 품질관리 기법을 전수하였으며, 이는 일본 제조업의 품질 혁명을 이끌었다. Deming의 14개 경영 원칙은 "검사에 의존하지 말라", "공포를 몰아내라", "부서 간 장벽을 허물라" 등 조직 문화의 근본적 변화를 요구하였으며, Juran의 품질 3부작(품질계획, 품질통제, 품질개선)은 현대 품질경영의 기본 철학으로 자리잡았다. 일본의 Kaoru Ishikawa는 특성요인도(fishbone diagram)와 품질분임조(QC Circle) 활동을 발전시켜 전사적 품질 참여 문화를 정착시켰다.</p>
+      <p style="font-size:13px;">1980년대 이후 전사적 품질경영(TQM), 식스 시그마(Six Sigma), 린(Lean) 생산방식 등이 발전하였다. 식스 시그마는 통계적 공정관리(SPC)와 DMAIC(Define-Measure-Analyze-Improve-Control) 방법론을 결합하여 100만 개 생산에 3.4개 이하의 결함률(DPMO)을 목표로 한다. Motorola가 1986년 체계화한 식스 시그마는 General Electric의 Jack Welch가 1995년 전사적으로 도입하며 세계적 경영 혁신 운동으로 확산되었다. 한편 도요타의 린 생산방식은 7가지 낭비(과잉생산, 대기, 운반, 과잉가공, 재고, 동작, 불량) 제거를 통해 가치 흐름의 최적화를 추구한다.</p>
+      <p style="font-size:13px;">현대의 Quality 4.0은 빅데이터, 인공지능, 사물인터넷(IoT)을 활용한 지능형 품질관리를 지향하며, Garvin의 8대 품질 차원(성능, 특징, 신뢰성, 일치성, 내구성, 서비스성, 심미성, 인지품질)은 오늘날에도 품질 측정의 기본 틀로 활용된다. 머신러닝 기반의 이상탐지(anomaly detection), 딥러닝을 활용한 비전 검사(vision inspection), 디지털 트윈(digital twin)을 통한 가상 시뮬레이션은 전통적 SPC를 보완하는 새로운 도구로 부상하고 있다. 특히 컨볼루션 신경망(CNN)은 표면 결함 탐지에서 인간 검사관을 능가하는 정확도를 보고하고 있다.</p>
+      <p style="font-size:13px;">한편 서비스 품질은 SERVQUAL 모형(신뢰성, 대응성, 확신성, 공감성, 유형성)을 통해 측정되며, Parasuraman, Zeithaml, Berry가 1988년 제안한 이 다섯 차원은 다양한 서비스 산업에서 표준 측정 도구로 자리잡았다. 말콤 볼드리지 국가품질상(MBNQA)은 조직의 경영 성과를 종합 평가하는 기준으로 활용되며, 한국에서는 한국표준협회(KSA)가 운영하는 국가품질상이 유사한 역할을 수행한다.</p>
+      <p style="font-size:13px;">품질경영의 미래는 인간과 기술의 조화에 달려 있다. 자동화와 인공지능이 검사·측정·분석의 영역을 빠르게 잠식하고 있지만, 모호한 판단, 예외적 상황 대응, 윤리적 결정 등에서는 여전히 인간의 역할이 핵심적이다. 결국 품질경영은 100여 년의 역사 동안 "검사 → 통계적 관리 → 전사적 경영 → 지능형 시스템"으로 진화해 왔으며, 그 본질은 변함없이 "고객 가치 창출을 위한 조직의 끊임없는 학습과 개선"이다.</p>
+    </div>
+    <div class="control-box" id="control-waiting-box" style="display:none;text-align:center;padding:40px 20px;">
+      <h3 style="color:#2c5282;">읽기 시간이 종료되었습니다</h3>
+      <p style="font-size:14px;color:#4a5568;margin-top:14px;">잠시 후 첫 번째 과제 안내 화면으로 이동합니다.<br>편안한 자세로 잠시 기다려 주십시오.</p>
+      <div style="font-size:48px;margin-top:20px;color:#3182ce;font-weight:700;" id="control-waiting-countdown">30</div>
+      <p style="font-size:12px;color:#718096;margin-top:10px;">초 후 자동으로 다음 단계로 이동합니다.</p>
+    </div>
+    <div id="control-quiz-box" style="display:none;">
+      <div class="card">
+        <h3 style="color:#2c5282;">읽기 내용 확인 문제</h3>
+        <p style="font-size:13px;">방금 읽은 「품질경영의 역사와 발전」의 내용을 바탕으로 다음 5개 문항에 답해 주십시오. 각 문항마다 하나의 보기를 선택하면 됩니다.</p>
+      </div>
+      <div class="scale-counter" id="control-quiz-counter">0 / 5 응답</div>
+      <div id="control-quiz-items"></div>
+      <div id="control-quiz-result" class="instruction-highlight" style="display:none;"></div>
+      <button class="btn btn-secondary" id="control-quiz-autofill" style="display:none;" onclick="autofillControlQuiz()">[미리보기] 자동 채우기</button>
+      <button class="btn btn-primary" id="control-quiz-submit" onclick="submitControlQuiz()">답안 제출</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 7: 과제 안내 -->
+  <div id="screen-task-intro" class="screen">
+    <div class="card">
+      <h2 id="task-intro-title">Task 1</h2>
+      <p id="task-intro-description"></p>
+      <div class="instruction-highlight" id="task-intro-highlight"></div>
+      <p style="font-size:13px;color:#718096;margin-top:14px;text-align:center;">※ 위 안내문을 충분히 읽으신 후, 준비가 되면 아래 버튼을 눌러 과제를 시작해 주십시오.</p>
+    </div>
+    <button class="btn btn-primary" id="task-intro-start-btn">준비 완료 — 과제 시작</button>
+  </div>
+
+  <!-- SCREEN 8: TASK 1 -->
+  <div id="screen-task1" class="screen">
+    <div class="timer"><span id="task1-round-info">라운드 1 / 15</span> · <span id="task1-timer">3.0초</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="task1-progress" style="width:0%"></div></div>
+    <div class="task1-grid" id="task1-grid"></div>
+    <div class="decision-buttons">
+      <button class="btn btn-success" onclick="task1Decision('accept')">✓ 합격 (Accept)</button>
+      <button class="btn btn-danger" onclick="task1Decision('reject')">✗ 불합격 (Reject)</button>
+    </div>
+    <p style="font-size:12px;color:#718096;text-align:center;margin-top:10px;">불량품(다른 색의 원)이 있으면 해당 항목을 터치 후 <strong>불합격</strong> 버튼을 누르세요.</p>
+  </div>
+
+  <!-- SCREEN 9: TASK 2 -->
+  <div id="screen-task2" class="screen">
+    <div class="timer"><span id="task2-round-info">측정값 1 / 20</span> · <span id="task2-timer">2.5초</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="task2-progress" style="width:0%"></div></div>
+    <div class="spc-chart-container">
+      <div style="font-size:12px;color:#718096;margin-bottom:6px;">공정 측정값 (Process Measurement)</div>
+      <div class="spc-display" id="task2-display">--.---</div>
+      <div class="spc-info">
+        <div class="spc-info-item"><span class="spc-info-label">LCL</span><span class="spc-info-value" id="task2-lcl">9.700</span></div>
+        <div class="spc-info-item"><span class="spc-info-label">Target</span><span class="spc-info-value" id="task2-target">10.000</span></div>
+        <div class="spc-info-item"><span class="spc-info-label">UCL</span><span class="spc-info-value" id="task2-ucl">10.300</span></div>
+      </div>
+    </div>
+    <div class="decision-buttons">
+      <button class="btn btn-success" onclick="task2Decision('normal')">✓ 정상 (In-Control)</button>
+      <button class="btn btn-danger" onclick="task2Decision('anomaly')">⚠ 이상 (Out-of-Control)</button>
+    </div>
+    <p style="font-size:12px;color:#718096;text-align:center;margin-top:10px;">관리한계선(LCL~UCL)을 벗어나면 <strong>이상</strong>을 선택하세요.</p>
+  </div>
+
+  <!-- SCREEN 10: TASK 3 -->
+  <div id="screen-task3" class="screen">
+    <div class="timer"><span id="task3-round-info">시행 1 / 60</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="task3-progress" style="width:0%"></div></div>
+    <div class="sart-stimulus" id="task3-stimulus">+</div>
+    <button class="btn btn-primary sart-button-large" onclick="task3Response()">터치 (GO)</button>
+    <p style="font-size:12px;color:#718096;text-align:center;margin-top:10px;">모든 숫자에 <strong>터치</strong>하되, 숫자 <strong>3</strong>이 나타나면 <strong>터치하지 마세요</strong>.</p>
+  </div>
+
+  <!-- SCREEN 11: 결과 -->
+  <div id="screen-results" class="screen">
+    <div class="card results-card">
+      <h2 style="color:#fff;">실험이 완료되었습니다</h2>
+      <p style="color:rgba(255,255,255,0.95);">소중한 시간을 내어 참여해 주셔서 감사합니다. 아래는 귀하의 개인 결과입니다.</p>
+    </div>
+    <div id="results-self"></div>
+    <div class="card">
+      <h3>인적오류 검사 수행 결과</h3>
+      <div class="results-stat"><span>Task 1 · 시각 결함 탐지 정확도</span><strong id="result-task1">--</strong></div>
+      <div class="results-stat"><span>Task 2 · 수치 이상치 탐지 정확도</span><strong id="result-task2">--</strong></div>
+      <div class="results-stat"><span>Task 3 · 주의력(SART) 정확도</span><strong id="result-task3">--</strong></div>
+      <div class="results-stat"><span>평균 반응시간</span><strong id="result-rt">-- ms</strong></div>
+      <p style="font-size:12px;color:#718096;margin-top:10px;">d′(민감도)는 단순 정확도와 달리 "맞춘 것"과 "운"을 구분한 검사 실력 지표입니다. 값이 클수록 변별력이 높습니다.</p>
+    </div>
+    <div class="card">
+      <h3>연구 목적 안내 (Debriefing)</h3>
+      <p style="font-size:13px;">본 연구는 간단한 <strong>마음챙김 호흡 명상</strong>이 품질검사 과제의 <strong>인적 오류(human error)</strong>를 줄일 수 있는지를 검증합니다. 참가자는 명상 또는 통제(읽기) 집단에 배정되며, 두 집단의 수행 성과를 비교합니다. 귀하의 데이터는 학술 목적으로만 익명 처리되어 활용됩니다.</p>
+    </div>
+    <button class="btn btn-primary" onclick="submitData()" id="submit-btn">데이터 제출</button>
+    <div id="submit-status" style="text-align:center;margin-top:10px;font-size:13px;color:#718096;"></div>
+  </div>
+
+  <div class="footer-info">Dongguk Business School · Behavioral Quality Research Lab<br>Prof. Uk Jung · IRB Approved</div>
+</div>
+<script>
+// ============================================================
+// BUILD CONFIG (파일별 자동 주입)
+// ============================================================
+const BUILD = {
+  FORCED_GROUP: 'RANDOM',   // 'M' | 'C' | 'RANDOM'
+  PREVIEW: false,               // true면 데이터 미저장 + 시간 단축
+  VERSION_LABEL: 'Random'
+};
+
+// ============================================================
+// CONFIGURATION
+// ============================================================
+const CONFIG = {
+  GOOGLE_SHEETS_URL: 'https://script.google.com/macros/s/AKfycbzBusb4-mL624f8FnYDEm2fwsgvfHWI0ErygeS71ZCPo-6Z6kaUKoEIBl3l-fbHfFvp/exec',
+  INTERVENTION_DURATION_SEC: 180,
+  CONTROL_READING_SEC: 120,
+  CONTROL_WAITING_SEC: 30,
+  TASK1_ROUNDS: 15, TASK1_DISPLAY_MS: 3000, TASK1_GRID_SIZE: 25, TASK1_DEFECT_PROB: 0.5,
+  TASK2_ROUNDS: 20, TASK2_DISPLAY_MS: 2500, TASK2_TARGET: 10.000, TASK2_UCL: 10.300, TASK2_LCL: 9.700, TASK2_SIGMA: 0.100, TASK2_ANOMALY_PROB: 0.35,
+  TASK3_ROUNDS: 60, TASK3_STIM_DURATION_MS: 300, TASK3_ISI_MS: 900, TASK3_NOGO_PROB: 0.20,
+};
+
+// ============================================================
+// SELF-ASSESSMENT ITEMS
+// ============================================================
+// PSS-10 (Cohen, Kamarck & Mermelstein, 1983) — 0~4, 역채점 4,5,7,8
+const PSS_ITEMS = [
+  "예상치 못한 일 때문에 기분이 상한 적이 얼마나 자주 있었습니까?",
+  "인생에서 중요한 일들을 통제할 수 없다고 느낀 적이 얼마나 자주 있었습니까?",
+  "신경이 날카로워지고 '스트레스'를 받은 적이 얼마나 자주 있었습니까?",
+  "개인적인 문제들을 처리하는 자신의 능력에 대해 자신감을 느낀 적이 얼마나 자주 있었습니까?",
+  "모든 일이 당신이 뜻하는 대로 잘 풀린다고 느낀 적이 얼마나 자주 있었습니까?",
+  "해야 할 모든 일들을 감당할 수 없다고 느낀 적이 얼마나 자주 있었습니까?",
+  "생활 속에서 일어나는 짜증 나는 일들을 잘 통제할 수 있었습니까?",
+  "당신이 모든 일을 잘 조절하고(주도하고) 있다고 느낀 적이 얼마나 자주 있었습니까?",
+  "자신이 통제할 수 없는 범위 밖에서 일어난 일 때문에 화가 난 적이 얼마나 자주 있었습니까?",
+  "어려운 일들이 너무 많이 쌓여서 도저히 극복할 수 없다고 느낀 적이 얼마나 자주 있었습니까?"
+];
+const PSS_REVERSE = [4,5,7,8]; // 1-based 문항번호 (역채점)
+const PSS_OPTS = ["전혀 없었다","거의 없었다","때때로 있었다","자주 있었다","매우 자주 있었다"]; // 0~4
+
+// MAAS (Brown & Ryan, 2003) — 1~6, 그대로 채점(평균), 역채점 없음
+const MAAS_ITEMS = [
+  "어떤 감정을 느끼고 있으면서도 얼마간 시간이 지난 후에야 그것을 알아차리곤 한다.",
+  "부주의하거나 주의를 기울이지 않아서, 혹은 딴생각을 하다가 물건을 깨뜨리거나 쏟곤 한다.",
+  "현재 일어나는 일에 집중하는 것이 어렵다.",
+  "목적지에 빨리 가려고 급히 걷느라 도중에 무엇을 경험하는지 주의를 기울이지 않는 경향이 있다.",
+  "신체적인 긴장이나 불편감이 아주 심해질 때까지는 그것을 잘 알아차리지 못하는 경향이 있다.",
+  "누군가의 이름을 처음 들었을 때 거의 듣자마자 잊어버린다.",
+  "내가 무엇을 하고 있는지 별로 의식하지 못한 채 '자동적으로' 행동하는 것 같다.",
+  "어떤 활동을 할 때 정말로 주의를 기울이지 않고 서둘러서 처리해 버린다.",
+  "달성하고자 하는 목표에 너무 집중한 나머지, 그것을 위해 지금 당장 내가 무엇을 하고 있는지 놓치곤 한다.",
+  "내가 무엇을 하고 있는지 의식하지 못한 채 기계적으로(자동으로) 일을 하거나 과제를 수행한다.",
+  "누군가의 말을 한 귀로 들으면서 동시에 다른 일을 하곤 한다.",
+  "차를 운전할 때 별다른 의식 없이 익숙한 습관에 따라 운전하다가, 정작 내가 왜 그곳으로 향하고 있는지 문득 의아해질 때가 있다.",
+  "미래나 과거에 대한 생각에 마음을 빼앗기곤 한다.",
+  "주의를 기울이지 않은 채 어떤 일을 하고 있는 나 자신을 발견하곤 한다.",
+  "음식을 먹고 있다는 것을 의식하지 못한 채 간식을 먹곤 한다."
+];
+const MAAS_OPTS = ["거의 항상","매우 자주","다소 자주","다소 드물게","매우 드물게","거의 전혀"]; // 1~6
+
+// Control 집단 읽기 이해 확인 문제 (4지선다 5문항) — 화면 표시 전용, 데이터 미저장
+const CONTROL_QUIZ = [
+  { q:'세계 최초로 통계적 관리도(control chart)를 고안한 인물과 연도로 옳은 것은?',
+    opts:['W. Edwards Deming, 1950년','Walter Shewhart, 1924년','Joseph M. Juran, 1951년','Kaoru Ishikawa, 1962년'], answer:1 },
+  { q:'Deming의 14개 경영 원칙에 부합하는 내용은?',
+    opts:['검사를 더욱 강화하라','검사에 의존하지 말라','부서 간 경쟁을 촉진하라','품질은 검사 부서만의 책임이다'], answer:1 },
+  { q:'식스 시그마(Six Sigma)가 목표로 하는 결함률(DPMO)은?',
+    opts:['100만 개당 34개 이하','100만 개당 3.4개 이하','1만 개당 3.4개 이하','100개당 3.4개 이하'], answer:1 },
+  { q:'특성요인도(fishbone diagram)와 품질분임조(QC Circle) 활동을 발전시킨 인물은?',
+    opts:['Joseph M. Juran','Kaoru Ishikawa','Philip Crosby','Walter Shewhart'], answer:1 },
+  { q:"도요타 린(Lean) 생산방식이 제거하려는 '7가지 낭비'에 해당하지 않는 것은?",
+    opts:['과잉생산','재고','검사','운반'], answer:2 },
+];
+
+// 동의 항목
+const CONSENT_ITEMS = [
+  "나는 본 연구의 목적, 절차, 예상 위험과 이익에 대해 충분히 설명을 읽고 이해하였습니다.",
+  "나는 본 연구 참여가 전적으로 자발적이며, 어떠한 강제도 없음을 알고 있습니다.",
+  "나는 언제든지 어떤 불이익 없이 연구 참여를 중단할 수 있음을 알고 있습니다.",
+  "나는 수집되는 정보의 범위, 저장 방법, 보관 기간을 이해하였으며 이에 동의합니다.",
+  "나는 연구 결과가 익명화된 형태로 학술논문 및 학회 발표에 활용될 수 있음에 동의합니다.",
+  "나는 위 사항들을 모두 이해하고 자발적으로 본 연구에 참여하고자 합니다."
+];
+
+// 2x2 심리유형 피드백 템플릿 (가이드 문서 기반)
+const TYPE_FB = {
+  A: { cls:'type-A', icon:'🚨', name:'취약성 가중 상태 (Vulnerable)', cond:'스트레스 높음 / 마음챙김 낮음',
+    analysis:'최근 한 달간 일상·업무에서 통제 범위를 벗어난 사건이나 과부하가 상당히 높게 작용하고 있습니다. 동시에 이를 방어해 줄 내적 자원인 "현재 순간에 깨어있는 능력"이 다소 저하되어 있어, 본인도 모르게 "자동조종(Automatic Pilot)" 모드로 행동하기 쉽고 스트레스에 과민해지거나 무기력감(번아웃)으로 이어지기 쉬운 취약한 상태입니다.',
+    guide:'일을 처리하는 속도를 의도적으로 10%만 늦추어 보세요. 걱정에 사로잡혀 있음을 알아차릴 때마다 잠시 멈추고 깊은 호흡을 세 번 쉬며 "지금 발바닥이 땅에 닿은 감각"이나 "주변의 소리"로 주의를 돌리는 연습이 큰 도움이 됩니다.' },
+  B: { cls:'type-B', icon:'🛡️', name:'역동적 대처 상태 (Resilient)', cond:'스트레스 높음 / 마음챙김 높음',
+    analysis:'예측 불가능하거나 다루기 힘든 스트레스 요인이 다소 존재하여 삶의 무게감을 체감하고 계실 가능성이 큽니다. 그러나 다행히 내면의 감정 흐름과 신체 긴장을 실시간으로 포착하는 "높은 알아차림 자원"을 보유하고 있어, 스트레스 상황에서도 자신을 객관적으로 관조할 수 있는 상태입니다.',
+    guide:'높은 마음챙김 능력은 스트레스가 만성 피로나 판단 오류로 번지는 것을 막는 "심리적 방패" 역할을 합니다. 다만 외부 과부하를 장기 방치하면 지칠 수 있으므로, 통제 가능한 일과 불가능한 요인을 분리하고 의도적인 휴식을 부여해 주십시오.' },
+  C: { cls:'type-C', icon:'⚠️', name:'잠재적 위험 상태 (Unconscious)', cond:'스트레스 낮음 / 마음챙김 낮음',
+    analysis:'현재 외부 환경은 비교적 평온하고 안정적이어서 주관적 스트레스는 낮게 측정되었습니다. 다만 현재 순간의 경험과 내면 변화에 주의를 기울이는 능력은 다소 둔감해져 있어, 예상치 못한 자극이 갑자기 들이닥칠 때 유연하게 받아칠 내적 체력은 부족한 "잠재적 취약 상태"입니다.',
+    guide:'소나기 전에 우산을 준비하듯, 평온한 지금이 마음의 체력을 기르기 가장 좋은 때입니다. 커피 마시기·걷기 같은 일상 행동을 할 때 다른 생각에 빠지지 않고 그 행위의 감각(향, 발바닥 느낌)에만 집중하는 "일상 속 알아차림"을 루틴으로 만들어 보세요.' },
+  D: { cls:'type-D', icon:'✨', name:'최적의 균형 상태 (Flourishing)', cond:'스트레스 낮음 / 마음챙김 높음',
+    analysis:'내·외면의 조화와 균형이 가장 이상적으로 결합된 상태입니다. 삶을 위협하는 외부 스트레스가 매우 적고, 매 순간 깨어있는 내적 자원은 최고조에 달해 있습니다. 현재 하는 일에 대한 몰입도가 높고 작은 부정적 자극도 유연하게 수용하는 심리적 유연성을 갖추고 있습니다.',
+    guide:'현재의 훌륭한 심리 상태를 만끽하세요. 이 높은 알아차림 에너지를 개인의 안정을 넘어 주변 동료·조직의 긍정적 분위기 촉진, 장기 비전 계획, 창조적 의사결정에 적극 투자해 보시길 권합니다.' }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const STATE = {
+  group: 'C',
+  consent: { items:[], timestamp:'' },
+  participant: { birth:'', age:null, gender:'' },
+  pss: new Array(10).fill(null),
+  maas: new Array(15).fill(null),
+  startTime: null,
+  task1Data: [], task2Data: [], task3Data: [],
+  task1Current:null, task2Current:null, task3Current:null,
+  task1Round:0, task2Round:0, task3Round:0,
+  task1Timer:null, task2Timer:null, task3Timer:null,
+};
+
+function isPreview() { return BUILD.PREVIEW === true; }
+
+// ============================================================
+// INIT
+// ============================================================
+(function init() {
+  // 그룹 결정
+  if (BUILD.FORCED_GROUP === 'M') STATE.group = 'M';
+  else if (BUILD.FORCED_GROUP === 'C') STATE.group = 'C';
+  else STATE.group = (Math.random() < 0.5) ? 'M' : 'C'; // RANDOM
+  setBadge();
+
+  buildDOB();
+  buildConsent();
+  buildScale('pss');
+  buildScale('maas');
+
+  if (isPreview()) {
+    document.getElementById('pss-autofill').style.display = 'block';
+    document.getElementById('maas-autofill').style.display = 'block';
+    showScreen('screen-preview-notice');
+  }
+})();
+
+function setBadge() {
+  const el = document.getElementById('group-badge-display');
+  if (isPreview()) { el.textContent = '연구자 미리보기 (' + (STATE.group==='M'?'명상':'통제') + ')'; el.className='group-badge group-preview'; return; }
+  if (STATE.group === 'M') { el.textContent = '명상 집단 (Mindfulness Group)'; el.className='group-badge group-mindfulness'; }
+  else { el.textContent = '통제 집단 (Control Group)'; el.className='group-badge group-control'; }
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ============================================================
+// 동의 화면
+// ============================================================
+function buildConsent() {
+  const box = document.getElementById('consent-items');
+  box.innerHTML = '';
+  CONSENT_ITEMS.forEach((txt, i) => {
+    const div = document.createElement('div');
+    div.className = 'consent-item';
+    div.innerHTML = '<input type="checkbox" id="cons'+i+'"><label for="cons'+i+'">'+txt+'</label>';
+    const cb = div.querySelector('input');
+    cb.addEventListener('change', () => div.classList.toggle('checked', cb.checked));
+    box.appendChild(div);
+  });
+}
+function submitConsent() {
+  const checks = CONSENT_ITEMS.map((_,i) => document.getElementById('cons'+i).checked);
+  if (!isPreview()) {
+    if (!checks.every(Boolean)) { alert('모든 동의 항목에 체크해 주세요.'); return; }
+  }
+  STATE.consent = { items: checks, timestamp: new Date().toISOString() };
+  showScreen('screen-info');
+}
+
+// ============================================================
+// 생년월일 롤링 선택 + 나이 자동계산
+// ============================================================
+function buildDOB() {
+  const y = document.getElementById('dob-year');
+  const m = document.getElementById('dob-month');
+  const d = document.getElementById('dob-day');
+  const now = new Date();
+  const curY = now.getFullYear();
+  y.innerHTML = '<option value="">년</option>';
+  for (let yy = curY-18; yy >= curY-80; yy--) y.innerHTML += '<option value="'+yy+'">'+yy+'년</option>';
+  m.innerHTML = '<option value="">월</option>';
+  for (let mm=1; mm<=12; mm++) m.innerHTML += '<option value="'+mm+'">'+mm+'월</option>';
+  fillDays();
+  [y,m].forEach(s => s.addEventListener('change', () => { fillDays(); calcAge(); }));
+  d.addEventListener('change', calcAge);
+}
+function fillDays() {
+  const y = +document.getElementById('dob-year').value;
+  const m = +document.getElementById('dob-month').value;
+  const d = document.getElementById('dob-day');
+  const prev = d.value;
+  let dim = 31;
+  if (m) dim = new Date(y||2000, m, 0).getDate();
+  d.innerHTML = '<option value="">일</option>';
+  for (let dd=1; dd<=dim; dd++) d.innerHTML += '<option value="'+dd+'">'+dd+'일</option>';
+  if (prev && +prev <= dim) d.value = prev;
+}
+function calcAge() {
+  const y=+document.getElementById('dob-year').value, m=+document.getElementById('dob-month').value, dd=+document.getElementById('dob-day').value;
+  const out = document.getElementById('age-display');
+  if (!y||!m||!dd) { out.textContent=''; return; }
+  const t = new Date();
+  let age = t.getFullYear()-y;
+  if (t.getMonth()+1 < m || (t.getMonth()+1===m && t.getDate()<dd)) age--;
+  out.textContent = '만 나이: ' + age + '세';
+  return age;
+}
+function submitInfo() {
+  const y=document.getElementById('dob-year').value, m=document.getElementById('dob-month').value, dd=document.getElementById('dob-day').value;
+  const gender=document.getElementById('participant-gender').value;
+  if (!isPreview()) {
+    if (!y||!m||!dd) { alert('생년월일을 모두 선택해 주세요.'); return; }
+    if (!gender) { alert('성별을 선택해 주세요.'); return; }
+    const age = calcAge();
+    if (age < 18) { alert('본 연구는 만 18세 이상만 참여 가능합니다.'); return; }
+  }
+  STATE.participant = {
+    birth: (y&&m&&dd)? (y+'-'+String(m).padStart(2,'0')+'-'+String(dd).padStart(2,'0')) : '',
+    age: calcAge() || 0,
+    gender: gender || 'NA'
+  };
+  showScreen('screen-pss');
+}
+
+// ============================================================
+// 자가평가 척도 렌더 (클릭형)
+// ============================================================
+function buildScale(kind) {
+  const items = kind==='pss' ? PSS_ITEMS : MAAS_ITEMS;
+  const opts  = kind==='pss' ? PSS_OPTS  : MAAS_OPTS;
+  const base  = kind==='pss' ? 0 : 1;
+  const colCls= kind==='pss' ? 'cols5' : 'cols6';
+  const box = document.getElementById(kind+'-items');
+  box.innerHTML = '';
+  items.forEach((q, i) => {
+    const item = document.createElement('div');
+    item.className = 'scale-item';
+    item.id = kind+'-item-'+i;
+    let opthtml = '<div class="scale-opts '+colCls+'">';
+    opts.forEach((label, j) => {
+      const val = base + j;
+      opthtml += '<div class="scale-opt" data-i="'+i+'" data-v="'+val+'" onclick="pickScale(\''+kind+'\','+i+','+val+',this)"><span class="optnum">'+val+'</span>'+label+'</div>';
+    });
+    opthtml += '</div>';
+    item.innerHTML = '<div class="scale-q"><span class="qnum">'+(i+1)+'</span>'+q+'</div>'+opthtml;
+    box.appendChild(item);
+  });
+}
+function pickScale(kind, i, val, el) {
+  const arr = kind==='pss' ? STATE.pss : STATE.maas;
+  arr[i] = val;
+  const item = document.getElementById(kind+'-item-'+i);
+  item.querySelectorAll('.scale-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  item.classList.add('answered');
+  updateCounter(kind);
+}
+function updateCounter(kind) {
+  const arr = kind==='pss' ? STATE.pss : STATE.maas;
+  const done = arr.filter(v => v!==null).length;
+  document.getElementById(kind+'-counter').textContent = done + ' / ' + arr.length + ' 응답';
+}
+function autofillScale(kind) {
+  const arr = kind==='pss' ? STATE.pss : STATE.maas;
+  const base = kind==='pss'?0:1, max = kind==='pss'?5:6;
+  for (let i=0;i<arr.length;i++){
+    const v = base + Math.floor(Math.random()*max);
+    const item = document.getElementById(kind+'-item-'+i);
+    const el = item.querySelector('.scale-opt[data-v="'+v+'"]');
+    pickScale(kind, i, v, el);
+  }
+}
+function submitPSS() {
+  if (!isPreview() && STATE.pss.some(v=>v===null)) { alert('모든 문항(10개)에 응답해 주세요.'); return; }
+  showScreen('screen-maas');
+}
+function submitMAAS() {
+  if (!isPreview() && STATE.maas.some(v=>v===null)) { alert('모든 문항(15개)에 응답해 주세요.'); return; }
+  STATE.startTime = Date.now();
+  if (STATE.group === 'M') startMindfulness(); else startControl();
+}
+
+// ============================================================
+// 척도 채점
+// ============================================================
+function scorePSS() {
+  let sum = 0;
+  STATE.pss.forEach((v, idx) => {
+    if (v===null) return;
+    const qno = idx+1;
+    sum += PSS_REVERSE.includes(qno) ? (4 - v) : v;
+  });
+  return sum; // 0~40
+}
+function scoreMAAS() {
+  const vals = STATE.maas.filter(v=>v!==null);
+  if (!vals.length) return 0;
+  return vals.reduce((a,b)=>a+b,0) / vals.length; // 1~6 평균
+}
+function psychType() {
+  const pss = scorePSS(), maas = scoreMAAS();
+  const highStress = pss >= 14;
+  const highMind = maas >= 4.0;
+  if (highStress && !highMind) return 'A';
+  if (highStress && highMind) return 'B';
+  if (!highStress && !highMind) return 'C';
+  return 'D';
+}
+
+// ============================================================
+// MINDFULNESS INTERVENTION
+// ============================================================
+function startMindfulness() {
+  showScreen('screen-mindfulness');
+  const circle = document.getElementById('breath-circle');
+  const cueEl = document.getElementById('mindfulness-cue');
+  const cues = ['호흡의 감각에 주의를 기울여 보세요.','들이쉬는 숨과 내쉬는 숨의 흐름을 느껴 보세요.','생각이 떠오르면 판단하지 말고 지나가도록 두세요.','주의가 흩어지면 부드럽게 호흡으로 돌아오세요.','지금 이 순간의 감각에 머물러 보세요.'];
+  circle.className='breath-circle exhale'; circle.textContent='준비';
+  let phase=0;
+  setTimeout(()=>{ circle.className='breath-circle inhale'; circle.textContent='들숨'; phase=1; },200);
+  const breathInterval=setInterval(()=>{
+    if(phase%2===0){circle.className='breath-circle inhale';circle.textContent='들숨';}
+    else{circle.className='breath-circle exhale';circle.textContent='날숨';}
+    phase++;
+  },4000);
+  let cueIdx=0;
+  const cueInterval=setInterval(()=>{ cueIdx=(cueIdx+1)%cues.length; cueEl.textContent=cues[cueIdx]; },25000);
+  runTimer('mindfulness-timer','mindfulness-progress', isPreview()?8:CONFIG.INTERVENTION_DURATION_SEC, ()=>{
+    clearInterval(breathInterval); clearInterval(cueInterval); startTask1Intro();
+  });
+}
+
+// ============================================================
+// CONTROL INTERVENTION (읽기 + 대기)
+// ============================================================
+function startControl() {
+  showScreen('screen-control');
+  const readingSec = isPreview()?5:CONFIG.CONTROL_READING_SEC;
+  const waitingSec = isPreview()?3:CONFIG.CONTROL_WAITING_SEC;
+  document.getElementById('control-phase-label').textContent='읽기 단계';
+  document.getElementById('control-reading-box').style.display='block';
+  document.getElementById('control-waiting-box').style.display='none';
+  runTimer('control-timer','control-progress', readingSec, ()=> startControlQuizPhase());
+}
+function startControlQuizPhase() {
+  document.getElementById('control-phase-label').textContent='확인 문제';
+  document.getElementById('control-timer').textContent='읽기 완료';
+  document.getElementById('control-progress').style.width='100%';
+  document.getElementById('control-reading-box').style.display='none';
+  document.getElementById('control-waiting-box').style.display='none';
+  document.getElementById('control-quiz-box').style.display='block';
+  STATE.controlQuiz = new Array(CONTROL_QUIZ.length).fill(null);
+  renderControlQuiz();
+  if (isPreview()) document.getElementById('control-quiz-autofill').style.display='block';
+  window.scrollTo(0,0);
+}
+function renderControlQuiz() {
+  const wrap=document.getElementById('control-quiz-items'); wrap.innerHTML='';
+  CONTROL_QUIZ.forEach((item, qi)=>{
+    const div=document.createElement('div'); div.className='scale-item'; div.id='cq-item-'+qi;
+    let html='<div class="scale-q"><span class="qnum">'+(qi+1)+'</span>'+item.q+'</div><div class="scale-opts" style="grid-template-columns:1fr;">';
+    item.opts.forEach((op,oi)=>{
+      html+='<div class="scale-opt" style="text-align:left;padding:11px 12px;font-size:13px;" onclick="selectControlQuiz('+qi+','+oi+')" id="cq-'+qi+'-'+oi+'">'+op+'</div>';
+    });
+    html+='</div>'; div.innerHTML=html; wrap.appendChild(div);
+  });
+  updateControlQuizCounter();
+}
+function selectControlQuiz(qi, oi) {
+  STATE.controlQuiz[qi]=oi;
+  CONTROL_QUIZ[qi].opts.forEach((_,k)=>{ document.getElementById('cq-'+qi+'-'+k).classList.toggle('selected', k===oi); });
+  document.getElementById('cq-item-'+qi).classList.add('answered');
+  updateControlQuizCounter();
+}
+function updateControlQuizCounter() {
+  const n=STATE.controlQuiz.filter(v=>v!==null).length;
+  document.getElementById('control-quiz-counter').textContent=n+' / '+CONTROL_QUIZ.length+' 응답';
+}
+function autofillControlQuiz() {
+  CONTROL_QUIZ.forEach((item,qi)=> selectControlQuiz(qi, item.answer));
+}
+function submitControlQuiz() {
+  const n=STATE.controlQuiz.filter(v=>v!==null).length;
+  if (n<CONTROL_QUIZ.length) { alert('모든 문항에 응답해 주십시오. ('+n+'/'+CONTROL_QUIZ.length+')'); return; }
+  let correct=0; CONTROL_QUIZ.forEach((item,qi)=>{ if(STATE.controlQuiz[qi]===item.answer) correct++; });
+  const res=document.getElementById('control-quiz-result');
+  res.style.display='block';
+  res.innerHTML='<strong>'+CONTROL_QUIZ.length+'문항 중 '+correct+'문항 정답입니다.</strong><br>읽기 자료에 집중해 주셔서 감사합니다. 이제 본 검사 과제를 시작합니다.';
+  const btn=document.getElementById('control-quiz-submit');
+  btn.textContent='다음 — 과제 시작'; btn.onclick=function(){ startTask1Intro(); };
+  document.getElementById('control-quiz-autofill').style.display='none';
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function startControlWaitingPhase(waitingSec) {
+  document.getElementById('control-phase-label').textContent='대기 단계';
+  document.getElementById('control-reading-box').style.display='none';
+  document.getElementById('control-waiting-box').style.display='block';
+  document.getElementById('control-progress').style.width='0%';
+  const countdownEl=document.getElementById('control-waiting-countdown');
+  let remaining=waitingSec; const total=waitingSec;
+  const tick=()=>{
+    countdownEl.textContent=remaining;
+    document.getElementById('control-timer').textContent='남은 시간: 0:'+remaining.toString().padStart(2,'0');
+    document.getElementById('control-progress').style.width=(((total-remaining)/total)*100)+'%';
+    if(remaining<=0){clearInterval(intervalId);startTask1Intro();return;}
+    remaining--;
+  };
+  tick(); const intervalId=setInterval(tick,1000);
+}
+
+function runTimer(timerId, progressId, totalSec, onComplete) {
+  let remaining=totalSec; const total=totalSec;
+  const timerEl=document.getElementById(timerId), progressEl=document.getElementById(progressId);
+  const tick=()=>{
+    const mm=Math.floor(remaining/60), ss=remaining%60;
+    timerEl.textContent='남은 시간: '+mm+':'+ss.toString().padStart(2,'0');
+    progressEl.style.width=(((total-remaining)/total)*100)+'%';
+    if(remaining<=0){clearInterval(intervalId);onComplete();return;}
+    remaining--;
+  };
+  tick(); const intervalId=setInterval(tick,1000);
+}
+
+// ============================================================
+// TASK INTRO
+// ============================================================
+function showTaskIntro(title, description, highlight, onStart) {
+  document.getElementById('task-intro-title').textContent=title;
+  document.getElementById('task-intro-description').textContent=description;
+  document.getElementById('task-intro-highlight').innerHTML=highlight;
+  showScreen('screen-task-intro');
+  const oldBtn=document.getElementById('task-intro-start-btn');
+  const newBtn=oldBtn.cloneNode(false);
+  newBtn.id='task-intro-start-btn'; newBtn.className='btn btn-primary'; newBtn.disabled=false; newBtn.textContent='준비 완료 — 과제 시작';
+  oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+  newBtn.addEventListener('click', function(){ newBtn.disabled=true; newBtn.textContent='시작 중...'; onStart(); });
+}
+
+// ============================================================
+// TASK 1: VISUAL DEFECT DETECTION
+// ============================================================
+function startTask1Intro() {
+  showTaskIntro('Task 1: 시각 결함 탐지',
+    '제품 25개가 격자(5x5)로 배열됩니다. 정상품은 파란색 원이며, 불량품은 빨간색(심각) 또는 주황색(경미)으로 표시됩니다.',
+    '<strong>① 불량품(빨강/주황 원)을 발견하면 해당 제품을 터치해 선택하세요.</strong><br><br><strong>② 그 다음 하단의 <span style="color:#c53030;">[✗ 불합격]</span> 버튼을 누르세요.</strong><br><br>불량품이 없으면 <span style="color:#22543d;"><strong>[✓ 합격]</strong></span> 버튼만 누르면 됩니다. 각 화면은 <strong>3초</strong>만 표시됩니다.',
+    startTask1);
+}
+function startTask1(){ STATE.task1Round=0; showScreen('screen-task1'); nextTask1Trial(); }
+function nextTask1Trial() {
+  if (STATE.task1Round>=CONFIG.TASK1_ROUNDS){ startTask2Intro(); return; }
+  STATE.task1Round++;
+  document.getElementById('task1-round-info').textContent='라운드 '+STATE.task1Round+' / '+CONFIG.TASK1_ROUNDS;
+  document.getElementById('task1-progress').style.width=((STATE.task1Round/CONFIG.TASK1_ROUNDS)*100)+'%';
+  const hasDefect=Math.random()<CONFIG.TASK1_DEFECT_PROB;
+  const defectCount=hasDefect?(Math.random()<0.7?1:2):0;
+  const defectPositions=[];
+  while(defectPositions.length<defectCount){ const p=Math.floor(Math.random()*CONFIG.TASK1_GRID_SIZE); if(!defectPositions.includes(p))defectPositions.push(p); }
+  const defectType=Math.random()<0.5?'severe':'mild';
+  STATE.task1Current={round:STATE.task1Round,hasDefect:hasDefect,defectPositions:defectPositions,defectType:defectType,startTime:Date.now(),selectedPositions:[]};
+  const grid=document.getElementById('task1-grid'); grid.innerHTML='';
+  for(let i=0;i<CONFIG.TASK1_GRID_SIZE;i++){
+    const item=document.createElement('div'); item.className='task1-item'; item.dataset.idx=i;
+    const isDefect=defectPositions.includes(i);
+    const color=isDefect?(defectType==='severe'?'#e53e3e':'#ed8936'):'#3182ce';
+    item.innerHTML='<svg class="circle-svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="'+color+'" stroke="#2d3748" stroke-width="1"/></svg>';
+    item.onclick=()=>{ if(item.classList.contains('selected')){item.classList.remove('selected');STATE.task1Current.selectedPositions=STATE.task1Current.selectedPositions.filter(p=>p!==i);}else{item.classList.add('selected');STATE.task1Current.selectedPositions.push(i);} };
+    grid.appendChild(item);
+  }
+  let remaining=CONFIG.TASK1_DISPLAY_MS/1000;
+  document.getElementById('task1-timer').textContent=remaining.toFixed(1)+'초';
+  clearInterval(STATE.task1Timer); const startT=Date.now();
+  STATE.task1Timer=setInterval(()=>{ const rem=Math.max(0,(CONFIG.TASK1_DISPLAY_MS/1000)-(Date.now()-startT)/1000); document.getElementById('task1-timer').textContent=rem.toFixed(1)+'초'; if(rem<=0){clearInterval(STATE.task1Timer);task1Decision('timeout');} },100);
+}
+function task1Decision(decision) {
+  if(!STATE.task1Current)return; clearInterval(STATE.task1Timer);
+  const rt=Date.now()-STATE.task1Current.startTime;
+  const truth=STATE.task1Current.hasDefect?'reject':'accept';
+  const correct=decision===truth;
+  let sdt=''; if(STATE.task1Current.hasDefect&&decision==='reject')sdt='Hit'; else if(STATE.task1Current.hasDefect&&decision==='accept')sdt='Miss'; else if(!STATE.task1Current.hasDefect&&decision==='reject')sdt='FalseAlarm'; else if(!STATE.task1Current.hasDefect&&decision==='accept')sdt='CorrectRejection'; else sdt='Timeout';
+  STATE.task1Data.push({round:STATE.task1Current.round,hasDefect:STATE.task1Current.hasDefect,defectCount:STATE.task1Current.defectPositions.length,defectType:STATE.task1Current.defectType,decision:decision,correct:correct,sdt:sdt,rt:rt,selectedCorrectly:STATE.task1Current.defectPositions.every(p=>STATE.task1Current.selectedPositions.includes(p))});
+  STATE.task1Current=null; setTimeout(nextTask1Trial,200);
+}
+
+// ============================================================
+// TASK 2: NUMERICAL SPC
+// ============================================================
+function startTask2Intro() {
+  showTaskIntro('Task 2: 수치 이상치 탐지 (SPC)',
+    '공정 측정값(목표 10.000)이 하나씩 표시됩니다. 화면에 관리상한(UCL=10.300)과 관리하한(LCL=9.700)이 함께 보입니다.',
+    '<span style="display:inline-block;padding:6px 12px;background:#c6f6d5;color:#22543d;border-radius:6px;font-weight:700;">✓ 정상</span> : 측정값이 <strong>관리한계(LCL~UCL) 안</strong>일 때 → [정상] 클릭<br><br><span style="display:inline-block;padding:6px 12px;background:#fed7d7;color:#742a2a;border-radius:6px;font-weight:700;">⚠ 이상</span> : 측정값이 <strong>관리한계를 벗어났을 때</strong> → [이상] 클릭<br><br>각 측정값은 <strong>2.5초</strong>만 표시됩니다. (Shewhart 관리도 · Western Electric Rule 1)',
+    startTask2);
+}
+function startTask2(){ STATE.task2Round=0; document.getElementById('task2-target').textContent=CONFIG.TASK2_TARGET.toFixed(3); document.getElementById('task2-ucl').textContent=CONFIG.TASK2_UCL.toFixed(3); document.getElementById('task2-lcl').textContent=CONFIG.TASK2_LCL.toFixed(3); showScreen('screen-task2'); nextTask2Trial(); }
+function nextTask2Trial() {
+  if(STATE.task2Round>=CONFIG.TASK2_ROUNDS){ startTask3Intro(); return; }
+  STATE.task2Round++;
+  document.getElementById('task2-round-info').textContent='측정값 '+STATE.task2Round+' / '+CONFIG.TASK2_ROUNDS;
+  document.getElementById('task2-progress').style.width=((STATE.task2Round/CONFIG.TASK2_ROUNDS)*100)+'%';
+  const isAnomaly=Math.random()<CONFIG.TASK2_ANOMALY_PROB; let value;
+  if(isAnomaly){ const direction=Math.random()<0.5?1:-1; const magnitude=0.01+Math.random()*0.15; value=CONFIG.TASK2_TARGET+direction*(0.300+magnitude); }
+  else { const u1=Math.random(),u2=Math.random(); const z=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2); value=CONFIG.TASK2_TARGET+z*CONFIG.TASK2_SIGMA; value=Math.max(CONFIG.TASK2_LCL+0.005,Math.min(CONFIG.TASK2_UCL-0.005,value)); }
+  const displayEl=document.getElementById('task2-display'); displayEl.textContent=value.toFixed(3); displayEl.style.color='#ffffff';
+  STATE.task2Current={round:STATE.task2Round,value:value,isAnomaly:isAnomaly,startTime:Date.now()};
+  let remaining=CONFIG.TASK2_DISPLAY_MS/1000; document.getElementById('task2-timer').textContent=remaining.toFixed(1)+'초';
+  clearInterval(STATE.task2Timer); const startT=Date.now();
+  STATE.task2Timer=setInterval(()=>{ const rem=Math.max(0,(CONFIG.TASK2_DISPLAY_MS/1000)-(Date.now()-startT)/1000); document.getElementById('task2-timer').textContent=rem.toFixed(1)+'초'; if(rem<=0){clearInterval(STATE.task2Timer);task2Decision('timeout');} },100);
+}
+function task2Decision(decision) {
+  if(!STATE.task2Current)return; clearInterval(STATE.task2Timer);
+  const rt=Date.now()-STATE.task2Current.startTime;
+  const truth=STATE.task2Current.isAnomaly?'anomaly':'normal'; const correct=decision===truth;
+  let sdt=''; if(STATE.task2Current.isAnomaly&&decision==='anomaly')sdt='Hit'; else if(STATE.task2Current.isAnomaly&&decision==='normal')sdt='Miss'; else if(!STATE.task2Current.isAnomaly&&decision==='anomaly')sdt='FalseAlarm'; else if(!STATE.task2Current.isAnomaly&&decision==='normal')sdt='CorrectRejection'; else sdt='Timeout';
+  STATE.task2Data.push({round:STATE.task2Current.round,value:STATE.task2Current.value,isAnomaly:STATE.task2Current.isAnomaly,decision:decision,correct:correct,sdt:sdt,rt:rt});
+  STATE.task2Current=null; setTimeout(nextTask2Trial,200);
+}
+
+// ============================================================
+// TASK 3: SART
+// ============================================================
+function startTask3Intro() {
+  showTaskIntro('Task 3: 지속 주의력 과제 (SART)',
+    '1~9 숫자가 빠르게 연속으로 나타납니다. 총 60회입니다.',
+    '<span style="display:inline-block;padding:6px 12px;background:#c6f6d5;color:#22543d;border-radius:6px;font-weight:700;">GO</span> : 숫자가 <strong>1,2,4,5,6,7,8,9</strong>이면 최대한 빠르게 [터치] 하세요.<br><br><span style="display:inline-block;padding:6px 12px;background:#fed7d7;color:#742a2a;border-radius:6px;font-weight:700;">NO-GO</span> : 숫자 <strong>3</strong>이 나타나면 <strong>절대 터치하지 마세요</strong>.<br><br>숫자 "3"은 약 12회만 등장하므로 끝까지 집중하세요. 속도와 정확성이 모두 중요합니다.',
+    startTask3);
+}
+function startTask3(){ STATE.task3Round=0; showScreen('screen-task3'); nextTask3Trial(); }
+function nextTask3Trial() {
+  if(STATE.task3Round>=CONFIG.TASK3_ROUNDS){ showResults(); return; }
+  STATE.task3Round++;
+  document.getElementById('task3-round-info').textContent='시행 '+STATE.task3Round+' / '+CONFIG.TASK3_ROUNDS;
+  document.getElementById('task3-progress').style.width=((STATE.task3Round/CONFIG.TASK3_ROUNDS)*100)+'%';
+  const stimEl=document.getElementById('task3-stimulus'); stimEl.textContent='+'; stimEl.classList.add('sart-fixation');
+  setTimeout(()=>{
+    const isNoGo=Math.random()<CONFIG.TASK3_NOGO_PROB; let digit;
+    if(isNoGo)digit=3; else { const options=[1,2,4,5,6,7,8,9]; digit=options[Math.floor(Math.random()*options.length)]; }
+    stimEl.classList.remove('sart-fixation'); stimEl.textContent=digit;
+    STATE.task3Current={round:STATE.task3Round,digit:digit,isNoGo:isNoGo,responded:false,startTime:Date.now()};
+    setTimeout(()=>{
+      if(!STATE.task3Current)return; stimEl.textContent='';
+      setTimeout(()=>{ if(STATE.task3Current&&!STATE.task3Current.responded){recordTask3Trial(false,null);} nextTask3Trial(); }, CONFIG.TASK3_ISI_MS);
+    }, CONFIG.TASK3_STIM_DURATION_MS+500);
+  },500);
+}
+function task3Response() {
+  if(!STATE.task3Current||STATE.task3Current.responded)return;
+  const rt=Date.now()-STATE.task3Current.startTime; STATE.task3Current.responded=true; recordTask3Trial(true,rt);
+}
+function recordTask3Trial(responded, rt) {
+  if(!STATE.task3Current)return; const isNoGo=STATE.task3Current.isNoGo;
+  let outcome; if(isNoGo&&!responded)outcome='CorrectInhibition'; else if(isNoGo&&responded)outcome='CommissionError'; else if(!isNoGo&&responded)outcome='CorrectGo'; else outcome='OmissionError';
+  STATE.task3Data.push({round:STATE.task3Current.round,digit:STATE.task3Current.digit,isNoGo:isNoGo,responded:responded,rt:rt,outcome:outcome});
+}
+
+// ============================================================
+// RESULTS COMPUTATION
+// ============================================================
+function computeResults() {
+  const t1=STATE.task1Data, t2=STATE.task2Data, t3=STATE.task3Data;
+  const cnt=(arr,k)=>arr.filter(d=>d.sdt===k).length;
+  const t1Hits=cnt(t1,'Hit'),t1Miss=cnt(t1,'Miss'),t1FA=cnt(t1,'FalseAlarm'),t1CR=cnt(t1,'CorrectRejection');
+  const t2Hits=cnt(t2,'Hit'),t2Miss=cnt(t2,'Miss'),t2FA=cnt(t2,'FalseAlarm'),t2CR=cnt(t2,'CorrectRejection');
+  const t1Correct=t1.filter(d=>d.correct).length, t2Correct=t2.filter(d=>d.correct).length;
+  const t3CorrectGo=t3.filter(d=>d.outcome==='CorrectGo').length, t3CorrectInh=t3.filter(d=>d.outcome==='CorrectInhibition').length;
+  const t3Commission=t3.filter(d=>d.outcome==='CommissionError').length, t3Omission=t3.filter(d=>d.outcome==='OmissionError').length;
+  const t3GoTrials=t3.filter(d=>!d.isNoGo).length, t3NoGoTrials=t3.filter(d=>d.isNoGo).length;
+  const rts=t3.filter(d=>d.rt!==null&&!d.isNoGo).map(d=>d.rt);
+  const meanRT=rts.length?rts.reduce((a,b)=>a+b,0)/rts.length:0;
+  const rtVar=rts.length?Math.sqrt(rts.reduce((s,r)=>s+(r-meanRT)**2,0)/rts.length):0;
+  const rtCV=meanRT>0?rtVar/meanRT:0;
+  const invNorm=(p)=>{ const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.3577518672690,-30.66479806614716,2.506628277459239]; const b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572]; const c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783]; const d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416]; let q,r; if(p<0.02425){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}else if(p<=1-0.02425){q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}else{q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);} };
+  const dprime=(h,m,fa,cr)=>{ const hr=(h+0.5)/(h+m+1), fr=(fa+0.5)/(fa+cr+1); return invNorm(hr)-invNorm(fr); };
+  return {
+    task1:{correct:t1Correct,total:t1.length,acc:t1.length?t1Correct/t1.length:0,hits:t1Hits,miss:t1Miss,fa:t1FA,cr:t1CR,dPrime:dprime(t1Hits,t1Miss,t1FA,t1CR)},
+    task2:{correct:t2Correct,total:t2.length,acc:t2.length?t2Correct/t2.length:0,hits:t2Hits,miss:t2Miss,fa:t2FA,cr:t2CR,dPrime:dprime(t2Hits,t2Miss,t2FA,t2CR)},
+    task3:{total:t3.length,correctGo:t3CorrectGo,correctInh:t3CorrectInh,commission:t3Commission,omission:t3Omission,goTrials:t3GoTrials,noGoTrials:t3NoGoTrials,commissionRate:t3NoGoTrials>0?t3Commission/t3NoGoTrials:0,omissionRate:t3GoTrials>0?t3Omission/t3GoTrials:0,meanRT:meanRT,rtVar:rtVar,rtCV:rtCV}
+  };
+}
+
+function renderSelfResults() {
+  const pss=scorePSS(), maas=scoreMAAS(), type=psychType(), fb=TYPE_FB[type];
+  const box=document.getElementById('results-self');
+  const active=(t)=> t===type ? ' active':'';
+  box.innerHTML =
+    '<div class="card"><h3>나의 심리 자원 요약</h3>'+
+    '<div class="results-stat" style="color:#2d3748;border-color:#e2e8f0;"><span>지각된 스트레스 (PSS-10, 0~40)</span><strong>'+pss+'점 · '+(pss>=14?'높음':'낮음')+'</strong></div>'+
+    '<div class="results-stat" style="color:#2d3748;border-color:#e2e8f0;"><span>마음챙김 주의 (MAAS, 1~6 평균)</span><strong>'+maas.toFixed(2)+'점 · '+(maas>=4.0?'높음':'낮음')+'</strong></div>'+
+    '<div class="matrix2x2">'+
+      '<div class="matrix-cell'+active('B')+'">유형 B<br>스트레스↑·마음챙김↑</div>'+
+      '<div class="matrix-cell'+active('A')+'">유형 A<br>스트레스↑·마음챙김↓</div>'+
+      '<div class="matrix-cell'+active('D')+'">유형 D<br>스트레스↓·마음챙김↑</div>'+
+      '<div class="matrix-cell'+active('C')+'">유형 C<br>스트레스↓·마음챙김↓</div>'+
+    '</div>'+
+    '<p style="font-size:11px;color:#a0aec0;margin:0;">PSS 기준선 14점, MAAS 기준선 4.0을 적용한 2×2 분류입니다. 본 결과는 학술 자기점검용 참고치이며 임상 진단이 아닙니다.</p></div>'+
+    '<div class="type-card '+fb.cls+'">'+
+    '<div style="font-size:13px;opacity:0.9;">나의 심리 대처 유형</div>'+
+    '<h2 style="color:#fff;margin:4px 0 2px;">'+fb.icon+' 유형 '+type+' — '+fb.name+'</h2>'+
+    '<div style="margin:6px 0;"><span class="score-pill">'+fb.cond+'</span></div>'+
+    '<p style="color:rgba(255,255,255,0.95);font-size:13px;"><strong>심리 상태 분석</strong><br>'+fb.analysis+'</p>'+
+    '<p style="color:rgba(255,255,255,0.95);font-size:13px;margin-bottom:0;"><strong>실천 가이드</strong><br>'+fb.guide+'</p></div>';
+}
+
+function showResults() {
+  const r=computeResults();
+  renderSelfResults();
+  document.getElementById('result-task1').textContent=(r.task1.acc*100).toFixed(1)+"% (d'="+r.task1.dPrime.toFixed(2)+")";
+  document.getElementById('result-task2').textContent=(r.task2.acc*100).toFixed(1)+"% (d'="+r.task2.dPrime.toFixed(2)+")";
+  const t3Acc=r.task3.total?(r.task3.correctGo+r.task3.correctInh)/r.task3.total:0;
+  document.getElementById('result-task3').textContent=(t3Acc*100).toFixed(1)+'% (커미션 오류 '+r.task3.commission+'개)';
+  document.getElementById('result-rt').textContent=r.task3.meanRT.toFixed(0)+' ms';
+  showScreen('screen-results');
+}
+
+// ============================================================
+// DATA SUBMISSION
+// ============================================================
+async function submitData() {
+  if (isPreview()) {
+    document.getElementById('submit-status').textContent='(미리보기 모드: 데이터를 저장하지 않습니다)';
+    document.getElementById('submit-btn').disabled=true; return;
+  }
+  const btn=document.getElementById('submit-btn'), status=document.getElementById('submit-status');
+  btn.disabled=true; btn.innerHTML='<span class="loading-spinner"></span> 전송 중...'; status.textContent='';
+  const r=computeResults();
+  const payload={
+    timestamp:new Date().toISOString(),
+    version: BUILD.VERSION_LABEL,
+    group: STATE.group==='M'?'Mindfulness':'Control',
+    consentTime: STATE.consent.timestamp,
+    birth: STATE.participant.birth,
+    age: STATE.participant.age,
+    gender: STATE.participant.gender,
+    duration: Math.round((Date.now()-STATE.startTime)/1000),
+    pss_total: scorePSS(),
+    pss_responses: JSON.stringify(STATE.pss),
+    maas_mean: +scoreMAAS().toFixed(3),
+    maas_responses: JSON.stringify(STATE.maas),
+    psychType: psychType(),
+    task1_accuracy:r.task1.acc, task1_hits:r.task1.hits, task1_misses:r.task1.miss, task1_falseAlarms:r.task1.fa, task1_correctRejections:r.task1.cr, task1_dPrime:r.task1.dPrime,
+    task2_accuracy:r.task2.acc, task2_hits:r.task2.hits, task2_misses:r.task2.miss, task2_falseAlarms:r.task2.fa, task2_correctRejections:r.task2.cr, task2_dPrime:r.task2.dPrime,
+    task3_commissionErrors:r.task3.commission, task3_omissionErrors:r.task3.omission, task3_commissionRate:r.task3.commissionRate, task3_omissionRate:r.task3.omissionRate, task3_meanRT:r.task3.meanRT, task3_rtVariability:r.task3.rtVar, task3_rtCV:r.task3.rtCV,
+    task1_trials:JSON.stringify(STATE.task1Data), task2_trials:JSON.stringify(STATE.task2Data), task3_trials:JSON.stringify(STATE.task3Data)
+  };
+  try {
+    if (CONFIG.GOOGLE_SHEETS_URL==='YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=url; a.download='experiment_'+Date.now()+'.json'; a.click();
+      status.innerHTML='⚠ Google Sheets URL이 설정되지 않아<br>로컬 파일로 저장되었습니다.'; btn.textContent='제출 완료'; return;
+    }
+    await fetch(CONFIG.GOOGLE_SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    status.textContent='✓ 데이터가 성공적으로 전송되었습니다. 감사합니다!'; btn.textContent='제출 완료';
+  } catch(e) {
+    console.error(e); status.innerHTML='❌ 전송 실패. 다시 시도해 주세요.<br>오류: '+e.message; btn.disabled=false; btn.textContent='다시 제출';
+  }
+}
+</script>
+</body>
+</html>
